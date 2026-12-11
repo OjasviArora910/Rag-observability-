@@ -11,6 +11,7 @@ from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile, s
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from app.agent.api import make_agent, register_agent_routes
 from app.config import Settings, get_settings
 from app.embeddings import get_embedder
 from app.ingestion import ALLOWED_EXTENSIONS, DocumentRegistry, ingest_bytes
@@ -66,8 +67,13 @@ def create_app(settings: Optional[Settings] = None, *, span_exporter: Any = None
                     app.state.registry = DocumentRegistry(s.documents_db)
                     app.state.queue = queue
                     app.state.pipeline = RAGPipeline(s, retriever, get_chat(s), eval_queue=queue)
+                    if s.agent_enabled:
+                        app.state.agent = make_agent(app.state, retriever)
                     yield
                 finally:
+                    if getattr(app.state, "agent", None) is not None:
+                        await app.state.agent.runtime.drain()
+                        app.state.agent = None
                     if client is not None:
                         client.close()
                         client = None
@@ -173,6 +179,7 @@ def create_app(settings: Optional[Settings] = None, *, span_exporter: Any = None
         )
         return {"recorded": ok}
 
+    register_agent_routes(app)
     return app
 
 

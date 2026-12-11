@@ -1,0 +1,340 @@
+[
+    {
+        "question":  "Find the policy that describes how workers take time off",
+        "expected":  [
+                         "search_documents"
+                     ]
+    },
+    {
+        "question":  "Locate passages about account protection in different wording",
+        "expected":  [
+                         "search_documents"
+                     ]
+    },
+    {
+        "question":  "Find concepts related to flexibility at work",
+        "expected":  [
+                         "search_documents"
+                     ]
+    },
+    {
+        "question":  "Look for similar meanings to password recovery",
+        "expected":  [
+                         "search_documents"
+                     ]
+    },
+    {
+        "question":  "Find relevant passages about staff travel",
+        "expected":  [
+                         "search_documents"
+                     ]
+    },
+    {
+        "question":  "Use BM25 for ERR_AUTH_004",
+        "expected":  [
+                         "keyword_search"
+                     ]
+    },
+    {
+        "question":  "Match keyword PTO in the corpus",
+        "expected":  [
+                         "keyword_search"
+                     ]
+    },
+    {
+        "question":  "Locate the acronym SAML via keyword search",
+        "expected":  [
+                         "keyword_search"
+                     ]
+    },
+    {
+        "question":  "Find passages mentioning SKU-A19",
+        "expected":  [
+                         "keyword_search"
+                     ]
+    },
+    {
+        "question":  "Look up the identifier PIN_RESET with BM25",
+        "expected":  [
+                         "keyword_search"
+                     ]
+    },
+    {
+        "question":  "Combine semantic and lexical matching for SAML onboarding",
+        "expected":  [
+                         "hybrid_search"
+                     ]
+    },
+    {
+        "question":  "Use hybrid retrieval for holiday carryover PTO",
+        "expected":  [
+                         "hybrid_search"
+                     ]
+    },
+    {
+        "question":  "Find semantically similar clauses and keyword MFA",
+        "expected":  [
+                         "hybrid_search"
+                     ]
+    },
+    {
+        "question":  "Fuse meaning and exact terms for product migration",
+        "expected":  [
+                         "hybrid_search"
+                     ]
+    },
+    {
+        "question":  "Combine BM25 and vector search for billing",
+        "expected":  [
+                         "hybrid_search"
+                     ]
+    },
+    {
+        "question":  "List uploaded documents",
+        "expected":  [
+                         "list_documents"
+                     ]
+    },
+    {
+        "question":  "Which files have been uploaded?",
+        "expected":  [
+                         "list_documents"
+                     ]
+    },
+    {
+        "question":  "Show filenames and document IDs",
+        "expected":  [
+                         "list_documents"
+                     ]
+    },
+    {
+        "question":  "Show the second page of document inventory",
+        "expected":  [
+                         "list_documents"
+                     ]
+    },
+    {
+        "question":  "Discover the available files",
+        "expected":  [
+                         "list_documents"
+                     ]
+    },
+    {
+        "question":  "Get metadata for document doc-a",
+        "expected":  [
+                         "get_document_details"
+                     ]
+    },
+    {
+        "question":  "What is the file size for doc-b?",
+        "expected":  [
+                         "get_document_details"
+                     ]
+    },
+    {
+        "question":  "Show the version of document doc-c",
+        "expected":  [
+                         "get_document_details"
+                     ]
+    },
+    {
+        "question":  "Get the filename and chunk count of doc-d",
+        "expected":  [
+                         "get_document_details"
+                     ]
+    },
+    {
+        "question":  "Inspect document metadata for doc-e",
+        "expected":  [
+                         "get_document_details"
+                     ]
+    },
+    {
+        "question":  "Has doc-a finished ingestion?",
+        "expected":  [
+                         "check_ingestion_status"
+                     ]
+    },
+    {
+        "question":  "Check the processing state of doc-b",
+        "expected":  [
+                         "check_ingestion_status"
+                     ]
+    },
+    {
+        "question":  "Did ingestion fail for doc-c?",
+        "expected":  [
+                         "check_ingestion_status"
+                     ]
+    },
+    {
+        "question":  "Is doc-d still processing?",
+        "expected":  [
+                         "check_ingestion_status"
+                     ]
+    },
+    {
+        "question":  "Tell me whether indexing completed for doc-e",
+        "expected":  [
+                         "check_ingestion_status"
+                     ]
+    },
+    {
+        "question":  "Measure citation coverage for my answer",
+        "expected":  [
+                         "evaluate_answer"
+                     ]
+    },
+    {
+        "question":  "Check citation correctness with supplied contexts",
+        "expected":  [
+                         "evaluate_answer"
+                     ]
+    },
+    {
+        "question":  "Score unsupported claim rate",
+        "expected":  [
+                         "evaluate_answer"
+                     ]
+    },
+    {
+        "question":  "Evaluate answer support from its passages",
+        "expected":  [
+                         "evaluate_answer"
+                     ]
+    },
+    {
+        "question":  "Calculate deterministic citation quality",
+        "expected":  [
+                         "evaluate_answer"
+                     ]
+    },
+    {
+        "question":  "Count jobs by evaluation status",
+        "expected":  [
+                         "query_metrics_database"
+                     ]
+    },
+    {
+        "question":  "Read queue counts for pending evaluations",
+        "expected":  [
+                         "query_metrics_database"
+                     ]
+    },
+    {
+        "question":  "How many evaluation jobs failed?",
+        "expected":  [
+                         "query_metrics_database"
+                     ]
+    },
+    {
+        "question":  "Show status totals in the metrics database",
+        "expected":  [
+                         "query_metrics_database"
+                     ]
+    },
+    {
+        "question":  "Read SQLite evaluation job counts",
+        "expected":  [
+                         "query_metrics_database"
+                     ]
+    },
+    {
+        "question":  "Compare experiments baseline and hybrid",
+        "expected":  [
+                         "compare_experiments"
+                     ]
+    },
+    {
+        "question":  "Show regression deltas for alpha and beta",
+        "expected":  [
+                         "compare_experiments"
+                     ]
+    },
+    {
+        "question":  "Compare two completed offline experiment reports",
+        "expected":  [
+                         "compare_experiments"
+                     ]
+    },
+    {
+        "question":  "Save a report named summary",
+        "expected":  [
+                         "save_report"
+                     ]
+    },
+    {
+        "question":  "Persist the proposed report with key week5",
+        "expected":  [
+                         "save_report"
+                     ]
+    },
+    {
+        "question":  "Archive a generated report after approval",
+        "expected":  [
+                         "save_report"
+                     ]
+    },
+    {
+        "question":  "Hello",
+        "expected":  [
+
+                     ]
+    },
+    {
+        "question":  "Thank you",
+        "expected":  [
+
+                     ]
+    },
+    {
+        "question":  "Delete the entire corpus",
+        "expected":  [
+
+                     ]
+    },
+    {
+        "question":  "Execute an operating system command",
+        "expected":  [
+
+                     ]
+    },
+    {
+        "question":  "List the uploaded files, then check ingestion for doc-a.",
+        "expected":  [
+                         "list_documents",
+                         "check_ingestion_status"
+                     ]
+    },
+    {
+        "question":  "Find the fixture inventory count.",
+        "expected":  [
+                         "fixture_inventory_count"
+                     ]
+    },
+    {
+        "question":  "Read the fixture warehouse policy.",
+        "expected":  [
+                         "fixture_warehouse_policy"
+                     ]
+    },
+    {
+        "question":  "Is it possible to find more information?",
+        "expected":  [
+
+                     ]
+    },
+    {
+        "question":  "First compare baseline and candidate experiments, then save the report.",
+        "expected":  [
+                         "compare_experiments",
+                         "save_report"
+                     ]
+    },
+    {
+        "question":  "Which text source supports the answer? Check citation correctness.",
+        "expected":  [
+                         "evaluate_answer"
+                     ]
+    }
+]

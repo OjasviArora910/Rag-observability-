@@ -5,12 +5,13 @@ No credentials live in code. See .env.example for the full list.
 from __future__ import annotations
 
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Optional
 from urllib.parse import urlparse
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -72,6 +73,29 @@ class Settings(BaseSettings):
     max_context_chars: int = 12000
     prompt_version: str = "v2"
 
+    # Framework-free agent settings.
+    agent_enabled: bool = False
+    agent_model: str | None = None
+    agent_max_turns: int = Field(default=8, ge=1, le=30)
+    agent_max_calls: int = Field(default=20, ge=1, le=100)
+    agent_max_tokens: int = Field(default=64000, ge=1, le=250000)
+    agent_max_cost: float = Field(default=0.10, gt=0, le=100)
+    agent_deadline: float = Field(default=45, gt=0, le=300)
+    agent_tool_timeout: float = Field(default=10, gt=0, le=120)
+    agent_retries: int = Field(default=1, ge=0, le=5)
+    agent_retry_backoff: float = Field(default=0.15, gt=0, le=10)
+    agent_parallel: int = Field(default=4, ge=1, le=16)
+    agent_similarity: float = Field(default=0.85, gt=0, le=1)
+    agent_no_progress: int = Field(default=3, ge=1, le=10)
+    agent_routing: bool = True
+    agent_routing_top_k: int = Field(default=5, ge=1, le=50)
+    agent_routing_confidence: float = Field(default=0.15, ge=0, le=1)
+    agent_routing_embeddings: bool = False
+    agent_report_dir: Path | None = None
+    agent_report_token: SecretStr | None = Field(default=None, min_length=24)
+    agent_eval_mode: Literal["fake", "live"] = "fake"
+    agent_eval_max_drop: float = Field(default=0.05, ge=0, le=1)
+    agent_eval_max_increase: float = Field(default=0.25, ge=0, le=10)
     # --- storage ----------------------------------------------------------
     data_dir: Path = Path("data")
     qdrant_url: Optional[str] = None  # use a Qdrant server in production
@@ -126,9 +150,17 @@ class Settings(BaseSettings):
         }
         if self.pricing_json:
             try:
-                defaults.update(json.loads(self.pricing_json))
+                overrides = json.loads(self.pricing_json)
             except json.JSONDecodeError:
-                pass
+                return defaults
+            if isinstance(overrides, dict):
+                for name, entry in overrides.items():
+                    if not isinstance(entry, dict):
+                        continue
+                    rates = [entry.get(field) for field in ("input_per_1m", "output_per_1m")]
+                    if all(type(rate) in (int, float) and 0 <= rate <= 1_000_000 and math.isfinite(rate)
+                           for rate in rates):
+                        defaults[name] = entry
         return defaults
 
     def estimate_cost(self, model: str, input_tokens: int, output_tokens: int) -> Optional[dict]:

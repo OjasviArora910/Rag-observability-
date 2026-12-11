@@ -1,10 +1,10 @@
-# RAG Observability
+# Observable Agentic RAG
 
-**End-to-End Evaluation & Monitoring Framework for Retrieval-Augmented Generation**
+**Framework-Free Tool Calling, Agent Evaluation and LLMOps**
 
 > Debug, evaluate, monitor, and continuously improve Retrieval-Augmented Generation systems.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
 ![Langfuse](https://img.shields.io/badge/Langfuse-Tracing-000000)
 ![Ragas](https://img.shields.io/badge/Ragas-0.4.3-7A56D9)
@@ -14,6 +14,53 @@
 RAG Observability is a working reference implementation for instrumenting, evaluating, and comparing RAG applications. It combines a document-grounded chatbot with distributed traces, deterministic and LLM-judged quality metrics, a golden benchmark, experiment sweeps, and a regression comparison tool.
 
 The chatbot is useful for learning and demonstrations, but the primary deliverable is the **observability and continuous-improvement infrastructure** around it.
+
+## Standard RAG and agent mode
+
+Standard RAG retrieves passages and makes one generation call. It suits direct corpus questions and keeps model round trips predictable. A multi-step request can require discovering a document, checking ingestion, retrieving evidence, evaluating citations and saving a report. Agent mode lets the model select those operations over successive turns.
+
+```mermaid
+flowchart LR
+    U[Document chat] -->|Standard RAG| R[Retrieve and answer]
+    U -->|Agent| A[Native tool-calling loop]
+    A --> V[Validate, authorize and execute]
+    V --> S[Qdrant, SQLite and report storage]
+    S --> A
+    R --> L[Langfuse]
+    A --> L
+    A --> E[Trajectory evaluation and CI]
+```
+
+The agent uses raw HTTP Chat Completions, schema-generated function definitions and an application-owned loop. The runtime validates arguments and outputs, limits parallel work and retries, and makes report writes idempotent. Turn, progress, repetition and budget checks bound the loop. Traces connect the model's choices with tool validation, execution and retrieval. The existing Ragas integration and its LangChain dependencies remain in the evaluation stack.
+
+### Run both modes
+
+Install with `python -m pip install -r requirements-dev.txt`. Use Python 3.12 for the CI environment. Set `AGENT_ENABLED=true` in `.env`, keep `PROVIDER_MODE=fake` for a keyless smoke run, and start `python -m uvicorn app.main:app`. Upload a document in the UI and select **Standard RAG** or **Agent mode**. The fake agent only demonstrates retrieval and the action/observation cycle.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/chat -H "Content-Type: application/json" -d '{"question":"What does the Atlas document say?"}'
+curl -X POST http://127.0.0.1:8000/api/v1/agent/run -H "Content-Type: application/json" -d '{"question":"What does the Atlas document say?"}'
+curl http://127.0.0.1:8000/api/v1/agent/tools
+```
+
+For live execution, configure a tool-capable `AGENT_MODEL`, `PROVIDER_MODE=openai`, `LLM_PROVIDER`, `LLM_API_KEY` and model pricing. For report writes, set `AGENT_REPORT_TOKEN` and pass a bearer token plus `"allow_report": true` in the request. Keep report storage writable only by the application. Treat document scope as a filter within a single trusted deployment.
+
+### Extend and evaluate
+
+Register a tool in `app/agent/catalogue.py` with strict Pydantic input and output types, a handler, category, description and explicit permissions for any write. Describe where it fits among neighboring tools. The runtime uses the same input model for validation and the generated provider schema.
+
+```bash
+python -m pytest -q
+python -m evaluation.agent.benchmark --output evaluation/results/routing.json
+python -m evaluation.agent.runner --mode fake --output evaluation/results/agent-candidate.json
+python -m evaluation.agent.gate evaluation/agent/baselines/fake-v1.json evaluation/results/agent-candidate.json
+```
+
+The evaluation report compares Standard RAG, a full-catalogue agent and a routed agent on their shared tasks. It also reports agent-only capability. The CI gate checks quality, refusal, cost, latency, unnecessary calls and hard safety conditions against a versioned fake-provider baseline. Run the benchmark with `--live` and the agent evaluation with `--mode live` to measure model behavior using credentials. Fake-provider results measure execution and scoring behavior.
+
+Agent source lives in `app/agent/`. The evaluation runner, datasets, benchmark-only catalogue entries and baselines live under `evaluation/agent/`. The save-report operation is local and routing uses lexical weights with an optional local embedding signal. Session checkpointing, provider fallback, approval workflows and streaming are future work.
+
+See [agent architecture](docs/agent_architecture.md), [runtime guarantees](docs/tool_runtime.md), [evaluation](docs/agent_evaluation.md) and the [Week 5 report](docs/week5_completion_report.md).
 
 ## Table of Contents
 
@@ -390,7 +437,7 @@ The generator verifies that every support key resolves to exactly one bullet lin
 
 ## Quick start
 
-The project requires Python 3.10+; it has been developed and tested with Python 3.13 in the repository's existing documentation.
+The project requires Python 3.11+; it has been developed and tested with Python 3.13 in the repository's existing documentation.
 
 ### Path A: Run locally without API keys
 
@@ -834,7 +881,7 @@ Compatibility notes:
 - Ragas 0.4.3 is paired with `langchain-community>=0.3.31,<0.4` because 0.4.x removed an import expected by Ragas.
 - Langfuse 5.x uses OTel-based APIs, not legacy `langfuse.trace()` or `langfuse_context`.
 - OpenAI Python is pinned below major version 2.
-- The app is expected to run on Python 3.10+.
+- The app is expected to run on Python 3.11+.
 
 ## Known limitations
 

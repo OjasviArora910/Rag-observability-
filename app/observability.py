@@ -88,7 +88,7 @@ def shutdown_langfuse() -> None:
 
 
 @contextmanager
-def observation(name: str, *, as_type: str = "span", **kwargs: Any) -> Iterator[Any]:
+def observation(name: str, *, as_type: str = "span", safe_errors: bool = False, **kwargs: Any) -> Iterator[Any]:
     """Open a Langfuse observation (span/generation/retriever/...) as the current span.
 
     Exceptions are recorded on the observation (level=ERROR) and re-raised.
@@ -111,7 +111,8 @@ def observation(name: str, *, as_type: str = "span", **kwargs: Any) -> Iterator[
     except BaseException as exc:
         exc_info = (type(exc), exc, exc.__traceback__)
         try:
-            obs.update(level="ERROR", status_message=f"{type(exc).__name__}: {exc}"[:500])
+            message = type(exc).__name__ if safe_errors else f"{type(exc).__name__}: {exc}"[:500]
+            obs.update(level="ERROR", status_message=message)
         except Exception:  # pragma: no cover
             pass
         raise

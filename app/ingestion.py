@@ -140,6 +140,21 @@ class DocumentRegistry:
         with self._conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM documents ORDER BY created_at DESC")]
 
+    def list_page(self, offset: int, limit: int, document_ids: frozenset[str] | None = None) -> list[dict]:
+        if document_ids is not None and not document_ids:
+            return []
+        where = ""
+        params = ()
+        if document_ids is not None:
+            placeholders = ",".join("?" for _ in document_ids)
+            where = f"WHERE id IN ({placeholders})"
+            params = tuple(sorted(document_ids))
+        with self._conn() as c:
+            rows = c.execute(
+                f"SELECT * FROM documents {where} ORDER BY created_at DESC, id LIMIT ? OFFSET ?",
+                (*params, limit, offset),
+            )
+            return [dict(row) for row in rows]
     def get(self, doc_id: str) -> Optional[dict]:
         with self._conn() as c:
             row = c.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()

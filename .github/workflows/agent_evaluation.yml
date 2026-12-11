@@ -1,0 +1,31 @@
+name: Agent evaluation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  credential-free:
+    runs-on: ubuntu-latest
+    env:
+      LANGFUSE_ENABLED: 'false'
+      PROVIDER_MODE: fake
+      EMBEDDING_PROVIDER: hashing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: python -m evaluation.agent.benchmark --output evaluation/results/tool-selection.json
+      - run: python -m evaluation.agent.runner --mode fake --output evaluation/results/agent-candidate.json
+      - run: python -m evaluation.agent.gate evaluation/agent/baselines/fake-v1.json evaluation/results/agent-candidate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: credential-free-agent-evaluation
+          path: evaluation/results/*.json
+
